@@ -21,7 +21,7 @@ cd ..; cd front-end; npm i
 ## Run (dev)
 - Start backend API (port 3000):
 ```
-cd back-end; npm run dev
+cd ..; cd back-end; npx ts-node src/index.ts        
 ```
 - Start frontend (port 5173):
 ```
