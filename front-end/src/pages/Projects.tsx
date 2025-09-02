@@ -137,10 +137,32 @@ export default function Projects() {
       toast.success('Project created (offline)');
     }
   };
-  // Delete locally (no server-side delete yet) and toast
-  const deleteProject = (id: string) => {
-    setItems((prev) => prev.filter(p => p.id !== id));
-    toast.error('Project deleted');
+  // Delete a project via API, then remove locally and toast
+  const deleteProject = async (id: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`http://localhost:3000/projects/${id}`, {
+        method: 'DELETE',
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      if (res.status === 401) {
+        // Token invalid/expired: clear and redirect to login
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        navigate('/login');
+        return;
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({} as any));
+        throw new Error((data as any)?.error || 'Failed to delete project');
+      }
+      setItems((prev) => prev.filter(p => p.id !== id));
+      toast.error('Project deleted');
+    } catch (err) {
+      toast.error('Failed to delete project');
+    }
   };
 
   return (
